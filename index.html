@@ -18,15 +18,21 @@
 
 [data-zap-logo]{display:inline-flex;align-items:center;justify-content:center;color:inherit}
 [data-zap-logo] svg{width:83px;height:auto;display:block;overflow:visible}
-.zap-cursor-cat{position:fixed;top:0;left:0;width:88px;height:59px;z-index:4;pointer-events:none;opacity:0;visibility:hidden;will-change:transform;transition:opacity .2s;direction:ltr}
+.zap-cursor-cat{position:fixed;top:0;left:0;width:70px;height:52px;z-index:4;pointer-events:none;opacity:0;visibility:hidden;will-change:transform;transition:opacity .2s;direction:ltr}
 .zap-cursor-cat.visible{opacity:1;visibility:visible}
-.zap-cursor-cat svg{width:100%;height:100%;overflow:visible}
-.zap-cursor-cat.face-right svg{transform:scaleX(-1)}
-.zap-cursor-cat.walking .cat-leg{transform-box:fill-box;transform-origin:50% 10%;animation:zap-step .26s ease-in-out infinite alternate}
-.zap-cursor-cat.walking .cat-leg.back{animation-direction:alternate-reverse}
-.zap-cursor-cat.walking .cat-tail{transform-box:fill-box;transform-origin:0 90%;animation:zap-tail .45s ease-in-out infinite alternate}
-@keyframes zap-step{from{transform:rotate(-19deg)}to{transform:rotate(18deg)}}
-@keyframes zap-tail{to{transform:rotate(8deg)}}
+.zap-cursor-cat svg{width:100%;height:100%;overflow:visible;transform:rotate(var(--cat-tilt,0deg));filter:drop-shadow(0 2px 3px #0008);transition:filter .15s}
+.zap-cursor-cat .cat-eyes,.zap-cursor-cat .cat-mouth-happy,.zap-cursor-cat .cat-mouth-surprise{display:none}
+.zap-cursor-cat .cat-mouth-neutral{display:block}
+.zap-cursor-cat:not([data-expression="happy"]):not([data-expression="surprise"]) .cat-eyes-open{display:block;transform-box:fill-box;transform-origin:center;transform:translate(var(--eye-x,0px),var(--eye-y,0px))}
+.zap-cursor-cat[data-expression="idle"] .cat-eyes-open{animation:zap-blink 5s infinite}
+.zap-cursor-cat[data-expression="happy"] .cat-eyes-happy,.zap-cursor-cat[data-expression="happy"] .cat-mouth-happy,
+.zap-cursor-cat[data-expression="surprise"] .cat-eyes-surprise,.zap-cursor-cat[data-expression="surprise"] .cat-mouth-surprise{display:block}
+.zap-cursor-cat[data-expression="happy"] .cat-mouth-neutral,.zap-cursor-cat[data-expression="surprise"] .cat-mouth-neutral{display:none}
+.zap-cursor-cat[data-expression="happy"] svg{animation:zap-happy .35s ease-out}
+.zap-cursor-cat[data-expression="surprise"] svg{animation:zap-surprise .28s ease-out}
+@keyframes zap-blink{0%,93%,97%,100%{transform:translate(var(--eye-x,0px),var(--eye-y,0px)) scaleY(1)}95%{transform:translate(var(--eye-x,0px),var(--eye-y,0px)) scaleY(.12)}}
+@keyframes zap-happy{50%{transform:rotate(var(--cat-tilt,0deg)) scale(1.16)}}
+@keyframes zap-surprise{50%{transform:rotate(var(--cat-tilt,0deg)) scale(1.2)}}
 body:has(.overlay:not([hidden])) .zap-cursor-cat,body:has(dialog[open]) .zap-cursor-cat{display:none}
 .service-mark{display:block;width:100%;height:100%;color:inherit}
 @media(prefers-reduced-motion:reduce){.zap-cursor-cat{display:none!important}}
@@ -61,18 +67,28 @@ const zapLogo = `<svg viewBox="0 0 146 64" role="img" aria-label="ZAP">
 <path fill="var(--zap-cut,#c5f500)" d="m72 12-12 24h11l-5 17 17-26H72l5-15Z"/>
 <path fill="currentColor" fill-rule="evenodd" d="M94 5 122 4q25 1 22 22-2 18-28 19l-1 16H93Zm22 14-1 13q13 1 14-7 1-7-13-6Z"/>
 </svg>`;
-const zapCat = `<svg viewBox="0 0 150 100" aria-hidden="true">
-<g stroke="#e9efce" stroke-width="2.5" stroke-linejoin="round" fill="#10130d">
-<path class="cat-tail" d="M109 50q22 0 22-20 1-14 11-13 7 1 3 8-5 8-6 19-3 18-27 21Z"/>
-<path class="cat-leg back" d="m96 63 12 1-3 22-14 2 1-7 4-4Z"/>
-<path class="cat-leg front" d="m48 63 13 2-6 21-14 2 1-7 5-4Z"/>
-<path d="M24 43 17 19 36 29 49 16 53 35q14-2 25 3 23-8 37 9 12 18-8 29-18 7-43 1L45 78Q24 72 18 58L8 47Z"/>
-<path class="cat-leg front" d="m40 66 13 3-5 21-15 1 1-7 5-4Z"/>
-<path class="cat-leg back" d="m91 67 14-2-5 21-15 4 1-8 5-5Z"/>
+const zapCat = `<svg viewBox="0 0 140 104" aria-hidden="true">
+<path class="cat-head" d="M22 53Q25 29 43 8l10 19q28-7 65-6l-19 24q12 14 9 28-4 24-36 29-35 5-52-15-9-13 2-34Z" fill="#f1f2ec"/>
+<g fill="none" stroke="#f1f2ec" stroke-width="5" stroke-linecap="round">
+ <path d="m25 56-19-9m17 20L5 70m98-15 27-11m-25 22 29 4"/>
 </g>
-<g fill="#c5f500"><ellipse cx="28" cy="45" rx="5" ry="8" transform="rotate(15 28 45)"/><ellipse cx="43" cy="43" rx="5" ry="8" transform="rotate(15 43 43)"/></g>
-<g fill="#10130d"><ellipse cx="29" cy="45" rx="1.5" ry="6"/><ellipse cx="44" cy="43" rx="1.5" ry="6"/></g>
-<path d="m15 54 6 2" stroke="#e9efce" stroke-width="2" stroke-linecap="round"/>
+<g class="cat-eyes cat-eyes-open" fill="#11130f">
+ <ellipse cx="48" cy="48" rx="5.5" ry="8"/><ellipse cx="78" cy="45" rx="5.5" ry="8"/>
+ <g fill="#c5f500"><circle cx="49" cy="45" r="1.8"/><circle cx="79" cy="42" r="1.8"/></g>
+</g>
+<g class="cat-eyes cat-eyes-happy" fill="none" stroke="#11130f" stroke-width="4.5" stroke-linecap="round">
+ <path d="M41 48q6-9 13 0m17-3q7-9 14-2"/>
+</g>
+<g class="cat-eyes cat-eyes-surprise" fill="#11130f">
+ <ellipse cx="47" cy="46" rx="8" ry="11"/><ellipse cx="79" cy="43" rx="8" ry="11"/>
+ <g fill="#c5f500"><circle cx="48" cy="43" r="2.5"/><circle cx="80" cy="40" r="2.5"/></g>
+</g>
+<path d="M57 57q6-6 12 0l-6 6Z" fill="#11130f"/>
+<g fill="none" stroke="#11130f" stroke-width="3" stroke-linecap="round" class="cat-mouth-neutral">
+ <path d="M63 63q-4 8-10 4m10-4q5 8 11 2"/>
+</g>
+<g class="cat-mouth-happy" fill="#11130f"><path d="M48 65q9 5 15-2 6 7 16 1l-4 16q-12 9-24 0Z"/><ellipse cx="63" cy="79" rx="7" ry="2.5" fill="#f1f2ec"/></g>
+<ellipse class="cat-mouth-surprise" cx="63" cy="73" rx="7" ry="10" fill="#11130f"/>
 </svg>`;
 const zapMarks = {
  claude: `<g fill="#d77853">${Array.from({length:12},(_,i)=>`<path transform="rotate(${i*30} 50 50)" d="M46 8 53 5 55 38 50 48 45 38Z"/>`).join('')}</g>`,
@@ -95,32 +111,64 @@ function mountZapVisuals(){
  document.querySelectorAll('[data-service]').forEach(e=>e.innerHTML=zapServiceMark(e.dataset.service));
  if(document.querySelector('.zap-cursor-cat'))return;
  const cat=document.createElement('div');
- cat.className='zap-cursor-cat';cat.setAttribute('aria-hidden','true');cat.innerHTML=zapCat;
+ cat.className='zap-cursor-cat';cat.dataset.expression='idle';cat.setAttribute('aria-hidden','true');cat.innerHTML=zapCat;
  document.body.append(cat);
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
- let x=30,y=innerHeight*.65,tx=x,ty=y,active=false,lastX=x,scroll=scrollY,raf=0,pointer=null;
+ let x=20,y=innerHeight*.65,tx=x,ty=y,active=false,raf=0,pointer=null;
+ let tilt=0,targetTilt=0,expression='idle',holdUntil=0,lastClick=0,lastMove=0,resetTimer=0,blinkTimer=0,touchTimer=0;
  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+ function face(state){
+  if(expression===state)return;
+  expression=state;cat.dataset.expression=state;
+ }
  function frame(){
   raf=0;if(!active||motion.matches)return;
-  const dx=tx-x,dy=ty-y; x+=dx*.075;y+=dy*.075;
-  if(Math.abs(dx)>1.5)cat.classList.add('walking');else cat.classList.remove('walking');
-  if(Math.abs(x-lastX)>.3)cat.classList.toggle('face-right',x>lastX);
-  lastX=x;cat.style.transform=`translate3d(${x}px,${y}px,0)`;
-  if(Math.abs(dx)+Math.abs(dy)>1)raf=requestAnimationFrame(frame);
+  const dx=tx-x,dy=ty-y;x+=dx*.16;y+=dy*.16;tilt+=(targetTilt-tilt)*.15;
+  cat.style.transform=`translate3d(${x}px,${y}px,0)`;
+  cat.style.setProperty('--cat-tilt',tilt.toFixed(2)+'deg');
+  if(Math.abs(dx)+Math.abs(dy)+Math.abs(targetTilt-tilt)>.2)raf=requestAnimationFrame(frame);
  }
  function wake(){if(motion.matches)return;active=true;cat.classList.add('visible');if(!raf)raf=requestAnimationFrame(frame)}
+ function aim(cx,cy){
+  tx=clamp(cx-35,3,innerWidth-73);ty=clamp(cy+17,3,innerHeight-59);
+  targetTilt=clamp((cx-x-35)*.13,-15,15);
+  cat.style.setProperty('--eye-x',clamp((cx-x-35)*.025,-2.5,2.5)+'px');
+  cat.style.setProperty('--eye-y',clamp((cy-y-27)*.025,-2,2)+'px');
+  wake();
+ }
+ function resetAfter(ms){
+  clearTimeout(resetTimer);
+  resetTimer=setTimeout(()=>{holdUntil=0;face('idle');targetTilt=0;wake()},ms);
+ }
+ function react(state,ms){
+  holdUntil=performance.now()+ms;face(state);resetAfter(ms);
+ }
  addEventListener('pointermove',e=>{
-  if(e.pointerType==='touch')return;
-  pointer={x:e.clientX,y:e.clientY};if(!active)return;
-  tx=clamp(e.clientX-42,4,innerWidth-94);ty=clamp(e.clientY+13,4,innerHeight-68);wake();
+  if(e.pointerType==='touch'||motion.matches)return;
+  const now=performance.now(),previous=pointer;
+  pointer={x:e.clientX,y:e.clientY};
+  const speed=previous?Math.hypot(e.clientX-previous.x,e.clientY-previous.y)/Math.max(8,now-lastMove):0;
+  lastMove=now;aim(e.clientX,e.clientY);
+  if(now>=holdUntil){
+   if(speed>2.5)react('surprise',300);
+   else{face('curious');resetAfter(850)}
+  }
+ },{passive:true});
+ addEventListener('pointerdown',e=>{
+  if(motion.matches)return;
+  const now=performance.now();pointer={x:e.clientX,y:e.clientY};
+  aim(e.clientX,e.clientY);
+  react(now-lastClick<350?'surprise':'happy',850);lastClick=now;
+  if(e.pointerType==='touch'){
+   clearTimeout(touchTimer);touchTimer=setTimeout(()=>{active=false;cat.classList.remove('visible')},1500);
+  }
  },{passive:true});
  addEventListener('scroll',()=>{
-  const next=scrollY;if(next===scroll)return;
-  if(!active&&next>20){tx=pointer?clamp(pointer.x-42,4,innerWidth-94):innerWidth-92;ty=pointer?clamp(pointer.y+13,4,innerHeight-68):clamp(innerHeight*.72,4,innerHeight-68)}
-  else if(pointer){tx=clamp(pointer.x-42,4,innerWidth-94);ty=clamp(pointer.y+13,4,innerHeight-68)}
-  else if(matchMedia('(pointer: coarse)').matches){tx=innerWidth-92;ty=clamp(innerHeight*.72+(next>scroll?8:-8),4,innerHeight-68)}
-  scroll=next;if(next>20||active)wake();
+  if(motion.matches||!pointer||matchMedia('(pointer: coarse)').matches)return;
+  aim(pointer.x,pointer.y);
+  if(performance.now()>=holdUntil){face('curious');resetAfter(650)}
  },{passive:true});
+ document.addEventListener('pointerleave',()=>{clearTimeout(resetTimer);active=false;holdUntil=0;face('idle');cat.classList.remove('visible')});
  motion.addEventListener('change',()=>{if(motion.matches){active=false;cat.classList.remove('visible')}});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountZapVisuals);else mountZapVisuals();
