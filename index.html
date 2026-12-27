@@ -218,6 +218,11 @@ document.querySelector('#language').dispatchEvent(new Event('change'));
  Object.assign(labels.ar,{note:'راجع الرسالة واضغط إرسال في واتساب لإرسال طلبك إلى ZAP. نؤكد السعر والتوفر قبل الدفع.'});
  Object.assign(labels.en,{note:'Review and send your order to ZAP in WhatsApp. Price and availability are confirmed before payment.'});
  Object.assign(labels.fr,{note:'Vérifiez et envoyez votre commande à ZAP dans WhatsApp. Prix et disponibilité à confirmer avant paiement.'});
+ const orderLabels={
+  ar:{service:'الخدمة',region:'المنطقة',qty:'الكمية',price:'المبلغ',payment:'طريقة الدفع',request:'أرسلوا لي بيانات الدفع في المحادثة بعد تأكيد الطلب.'},
+  en:{service:'Service',region:'Region',qty:'Quantity',price:'Total',payment:'Payment method',request:'Please send payment details in this chat after confirming the order.'},
+  fr:{service:'Service',region:'Région',qty:'Quantité',price:'Total',payment:'Mode de paiement',request:'Merci de me transmettre les détails de paiement dans cette conversation après confirmation.'}
+ };
  const estimateLabels={ar:'سعر تقديري',en:'Estimated price',fr:'Prix estimé'};
  const estimateNotes={ar:'التقدير على أساس 140 دج للدولار وزيادة 30%. السعر والتوفر وشروط الاشتراك تؤكد قبل الدفع.',en:'Estimates use 140 DZD per USD plus 30%. Price, availability and subscription terms are confirmed before payment.',fr:'Estimation à 140 DZD par USD avec 30 % de majoration. Prix, disponibilité et conditions à confirmer avant paiement.'};
  const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
@@ -259,7 +264,7 @@ document.querySelector('#language').dispatchEvent(new Event('change'));
   const region=el('input');region.name='region';region.maxLength=60;region.placeholder=o.region||t.region;region.required=o.mode==='resale';
   addField(t.region,region);
   const qty=el('input');qty.type='number';qty.min='1';qty.max='10';qty.value='1';qty.required=true;addField(t.quantity,qty);
-  const pay=el('select');for(const label of [t.paymentLater,'BaridiMob','CCP','Flexy'])pay.append(el('option',label));addField(t.payment,pay);
+  const pay=el('select');for(const label of ['BaridiMob','CCP','Flexy',t.paymentLater])pay.append(el('option',label));addField(t.payment,pay);
   const prefix=o.estimated?(estimateLabels[document.documentElement.lang]||estimateLabels.en)+' · ':'';
   const price=el('p',o.priceDzd?prefix+money(o.priceDzd):t.unknown,'market-price');form.append(price);
   qty.oninput=()=>{if(o.priceDzd)price.textContent=prefix+money(o.priceDzd*Math.max(1,Math.min(10,Number(qty.value)||1)))};
@@ -267,8 +272,10 @@ document.querySelector('#language').dispatchEvent(new Event('change'));
   const submit=el('button',t.confirm,'market-submit');submit.type='submit';form.append(submit);
   form.onsubmit=e=>{
    e.preventDefault();
-   const message=['ZAP — '+o.name,'Region: '+(region.value.trim()||'N/A'),'Quantity: '+qty.value,
-    'Price: '+(o.priceDzd?prefix+money(o.priceDzd*Number(qty.value)):t.price),'Payment: '+pay.value].join('\n');
+   const l=orderLabels[document.documentElement.lang]||orderLabels.en;
+   const message=['ZAP — '+o.name,l.region+': '+(region.value.trim()||'—'),l.qty+': '+qty.value,
+    l.price+': '+(o.priceDzd?prefix+money(o.priceDzd*Number(qty.value)):t.price),l.payment+': '+pay.value,
+    l.request].join('\n');
    window.open('https://wa.me/213790839079?text='+encodeURIComponent(message),'_blank','noopener,noreferrer');
    dialog.close();
   };
